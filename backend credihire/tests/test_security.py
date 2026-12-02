@@ -48,8 +48,10 @@ def app_with_chat(service):
 def test_cors_allows_only_configured_origin():
     client = TestClient(app_with_chat(SafeChatService()))
     allowed = client.options("/api/v1/chat/messages", headers={"Origin": "http://localhost:5173", "Access-Control-Request-Method": "POST"})
+    ext_allowed = client.options("/api/v1/scam/analyze", headers={"Origin": "chrome-extension://pocihcmifafkgebipcjonbgifcnmdngc", "Access-Control-Request-Method": "POST"})
     blocked = client.options("/api/v1/chat/messages", headers={"Origin": "https://untrusted.example", "Access-Control-Request-Method": "POST"})
     assert allowed.headers["access-control-allow-origin"] == "http://localhost:5173"
+    assert ext_allowed.headers["access-control-allow-origin"] == "chrome-extension://pocihcmifafkgebipcjonbgifcnmdngc"
     assert "access-control-allow-origin" not in blocked.headers
 
 

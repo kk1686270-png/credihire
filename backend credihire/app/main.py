@@ -22,7 +22,14 @@ def create_app() -> FastAPI:
         logger.info("application_stopped")
 
     app = FastAPI(title="Scam Detection API", version="1.0.0", lifespan=lifespan)
-    app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_credentials=False, allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_origin_regex=r"^(chrome-extension|extension)://[a-z]{32}$",
+        allow_credentials=False,
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type", "Accept"],
+    )
     app.add_middleware(RateLimitMiddleware, limit=settings.rate_limit_per_minute)
     app.add_middleware(RequestSizeLimitMiddleware, max_bytes=settings.max_request_bytes, upload_max_bytes=settings.upload_max_bytes)
     app.include_router(router)
